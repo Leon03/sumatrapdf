@@ -1,0 +1,67 @@
+name: build-windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [master]
+    paths:
+      - ".github/workflows/build-windows.yml"
+      - "src/**"
+      - "ext/**"
+      - "cmd/**"
+      - "premake5*.lua"
+      - "vs2022/**"
+
+permissions:
+  contents: read
+
+jobs:
+  msbuild-rel:
+    name: MSBuild x64 release
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 150
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Build (Release x64)
+        run: bun cmd/build.ts -rel
+
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: SumatraPDF-x64-msbuild
+          path: |
+            out/rel64/SumatraPDF.exe
+            out/rel64/*.dll
+          if-no-files-found: error
+          retention-days: 14
+
+  ng-rel:
+    name: ng x64 release
+    runs-on: windows-2025-vs2026
+    timeout-minutes: 150
+    steps:
+      - name: Check out source code
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install bun
+        uses: oven-sh/setup-bun@v2
+
+      - name: Build (release x64)
+        run: bun cmd/ng-build.ts -rel SumatraPDF
+
+      - name: Upload binary
+        uses: actions/upload-artifact@v4
+        with:
+          name: SumatraPDF-x64-ng
+          path: out/win/rel/SumatraPDF.exe
+          if-no-files-found: error
+          retention-days: 14
