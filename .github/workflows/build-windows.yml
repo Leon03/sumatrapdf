@@ -29,8 +29,13 @@ jobs:
       - name: Install bun
         uses: oven-sh/setup-bun@v2
 
-      - name: Download translations (incl. Chinese)
-        run: bun cmd/trans-dl.ts --no-ai
+      - name: Stage UI translations (incl. Chinese) from upstream history
+        run: |
+          New-Item -ItemType Directory -Force -Path .work | Out-Null
+          curl.exe -sL -o .work/translations.txt "https://raw.githubusercontent.com/sumatrapdfreader/sumatrapdf/d92ff103e9364083dabedef924b612d6a1652fd6/translations/translations.txt"
+          $cn = (Get-Content .work/translations.txt | Where-Object { $_ -like 'cn:*' }).Count
+          "cn translations: $cn"
+          if ($cn -lt 100) { throw "translations file looks wrong" }
 
       - name: Build (Release x64)
         run: bun cmd/build.ts -rel
@@ -58,8 +63,13 @@ jobs:
       - name: Install bun
         uses: oven-sh/setup-bun@v2
 
-      - name: Download translations (incl. Chinese)
-        run: bun cmd/trans-dl.ts --no-ai
+      - name: Stage UI translations (incl. Chinese) from upstream history
+        run: |
+          New-Item -ItemType Directory -Force -Path .work | Out-Null
+          curl.exe -sL -o .work/translations.txt "https://raw.githubusercontent.com/sumatrapdfreader/sumatrapdf/d92ff103e9364083dabedef924b612d6a1652fd6/translations/translations.txt"
+          $cn = (Get-Content .work/translations.txt | Where-Object { $_ -like 'cn:*' }).Count
+          "cn translations: $cn"
+          if ($cn -lt 100) { throw "translations file looks wrong" }
 
       - name: Build (release x64)
         run: bun cmd/ng-build.ts -rel SumatraPDF
