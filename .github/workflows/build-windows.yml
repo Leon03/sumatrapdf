@@ -29,6 +29,9 @@ jobs:
       - name: Install bun
         uses: oven-sh/setup-bun@v2
 
+      - name: Download translations (incl. Chinese)
+        run: bun cmd/trans-dl.ts --no-ai
+
       - name: Build (Release x64)
         run: bun cmd/build.ts -rel
 
@@ -54,6 +57,9 @@ jobs:
 
       - name: Install bun
         uses: oven-sh/setup-bun@v2
+
+      - name: Download translations (incl. Chinese)
+        run: bun cmd/trans-dl.ts --no-ai
 
       - name: Build (release x64)
         run: bun cmd/ng-build.ts -rel SumatraPDF
